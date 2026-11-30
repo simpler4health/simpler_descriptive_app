@@ -864,7 +864,7 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                  
                  # ---------------- PLOT 2 CONTROLS ----------------
                  conditionalPanel("input.tabs=='Combination Plot'",
-                                  pickerInput("over_var","Variables (max 10):",
+                                  pickerInput("over_var","Variables (2 to 10):",
                                               choices=var_choices_grouped,
                                               multiple=TRUE,
                                               options=list(`actions-box`=TRUE, `live-search` = TRUE,
@@ -900,7 +900,7 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                                       
                                       info_button(
                                         "run_plot2",
-                                        "Generate an intersection plot (UpSet plot) to visualize the overlap between variables. Use the ‘Variables’ selection to choose which variables to include (maximum 10 variables). Use the ‘Row’ dropdown to select the variable for the stacked bar plot across rows. Use the ‘Column’ dropdown to select the variable for the stacked bar plot across columns. Set the minimum intersection size to control the smallest number of participants an intersesction must have to be displayed. Set the minimum sets combined to control the smallest number of variables that must overlap together to be displayed.",
+                                        "Generate an intersection plot (UpSet plot) to visualize the overlap between variables. Use the ‘Variables’ selection to choose which variables to include (between 2 and 10 variables; variables used as Row or Columns are not counted). Use the ‘Row’ dropdown to select the variable for the stacked bar plot across rows. Use the ‘Column’ dropdown to select the variable for the stacked bar plot across columns. Set the minimum intersection size to control the smallest number of participants an intersesction must have to be displayed. Set the minimum sets combined to control the smallest number of variables that must overlap together to be displayed.",
                                         "Combination Plot"
                                       )
                                   ),
@@ -1599,7 +1599,7 @@ server <- function(input, output, session){
   output$plot2_placeholder <- renderUI({
     if (!is.null(rv$plot2) || !is.null(rv$plot2_error)) return(NULL)
     div(style = "padding:40px;color:#888;text-align:center;",
-        icon("info-circle"), " Select variables and click Run combination plot.")
+        icon("info-circle"), " Select at least 2 variables and click Run combination plot.")
   })
 
   # Render table (HTML)
@@ -1644,7 +1644,7 @@ server <- function(input, output, session){
     }
   })
   
-  # Counter below the 'Variables' picker of the Combination Plot (max 10)
+  # Counter below the 'Variables' picker of the Combination Plot (2 to 10 variables)
   output$plot2_var_hint <- renderUI({
     
     n_sel <- length(input$over_var)
@@ -1654,8 +1654,17 @@ server <- function(input, output, session){
       div(
         style = "color: #666; font-size: 13px;",
         icon("info-circle"),
-        " Select up to 10 variables"
+        " Select 2 to 10 variables"
       )
+
+	} else if (n_sel == 1) {
+      
+      div(
+        style = "color: #d9534f; font-size: 13px; font-weight: bold;",
+        icon("exclamation-triangle"),
+        " 1 variable selected — please select at least 2"
+      )
+      
       
     } else if (n_sel > 10) {
       
@@ -1767,6 +1776,17 @@ server <- function(input, output, session){
         return()
       }
       
+# At least 2 variables must be combined.
+      n_overlap <- length(setdiff(input$over_var, c(input$over_row, input$over_col)))
+      if (n_overlap < 2) {
+        rv$plot2 <- NULL
+        rv$plot2_error <- paste(
+          "Please select at least 2 variables to combine.",
+          "Variables used as Row or Column variable are not counted."
+        )
+        return()
+      }
+
       if (input$min_degree_plot2 > length(input$over_var)) {
         rv$plot2 <- NULL
         rv$plot2_error <- sprintf(
