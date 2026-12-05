@@ -448,6 +448,182 @@ dataset_info_banner <- function() {
   )
 }
 
+  # Public resource paths. NOTE: these folders are served WITHOUT login, even when shinymanager is active,
+  # so only public files should live there (assets = logos, manifests = manifest files,
+  # whitepaper = white paper PDF).
+  addResourcePath(
+    "assets",
+    "www"
+  )
+  
+  addResourcePath(
+    "manifests",
+    "manifests"
+  ) 
+  addResourcePath("whitepaper", "SIMPLER_white_paper")
+
+# ============================================================
+# HOW TO USE (tutorial tab)
+# One collapsible section per screen: screenshot (www/tutorial/, made with
+# tools/make_tutorial_screenshots.R) and a numbered list. The numbers of the list
+# match the red numbered badges drawn on the screenshot.
+# ============================================================
+
+# Small "help" link shown at the top of the sidebar of each tab. It opens the "Tutorial"
+# tab, opens the sections from `from` to `to` and scrolls to the first one
+# (Explore Variable = 3 to 7, Table = 8, Combination Plot = 9).
+tutorial_help_link <- function(from, to = from) {
+  tags$div(
+    style = "margin-bottom:12px;font-size:13px;",
+    tags$a(
+      href = "#",
+      class = "tutorial-help-link",
+      onclick = sprintf("Shiny.setInputValue('go_tutorial_section', [%d, %d], {priority: 'event'}); return false;",
+                        from, to),
+      tags$i(class = "fa-regular fa-circle-play"), " ", tags$b("Tutorial for this tab")
+    )
+  )
+}
+
+# One collapsible section: title, introduction, screenshot (click = full size) and numbered list
+tutorial_section <- function(title, img, intro, items, open = FALSE) {
+  img_version <- as.integer(file.mtime(file.path("www", "tutorial", img)))
+  img_src <- paste0("tutorial/", img, "?v=", img_version)
+  tags$details(
+    class = "tutorial-section",
+    open = if (open) NA else NULL,
+    style = "margin-bottom:18px;border:1px solid #ddd;border-radius:6px;padding:10px 16px;background:#fff;",
+    tags$summary(style = "font-size:18px;font-weight:bold;cursor:pointer;color:#3c8dbc;", title),
+    tags$p(style = "font-size:15px;margin-top:10px;", HTML(intro)),
+    tags$a(href = img_src, target = "_blank",
+           title = "Click to open the picture at full size",
+           tags$img(src = img_src, alt = title,
+                    style = "max-width:100%;border:1px solid #ddd;border-radius:4px;margin:6px 0 12px 0;cursor:zoom-in;")),
+    tags$ol(style = "font-size:15px;line-height:1.6;", lapply(items, function(x) tags$li(HTML(x))))
+  )
+}
+
+how_to_use_tab <- function() {
+  tabPanel(
+    "Tutorial",
+    br(),
+    div(style = "max-width:1200px;",
+      div(class = "alert alert-info", style = "font-size:15px;",
+          tags$p("This page explains, step by step, what each button does and how to read the results."),
+          tags$ul(
+            tags$li("The red numbers on each picture match the numbered list below it."),
+            tags$li("All numbers in the app are approximate: the data have been anonymised."),
+            tags$li("In every tab, the link 'Tutorial for this tab' (top of the side panel) brings you to the explanation of that tab.")
+          )),
+
+      tutorial_section(
+        "1. Overview: tabs and buttons", "01_overview.png", open = TRUE,
+        "The tabs at the top give access to the different tools. The buttons on the right are always available.",
+        c("<b>Homepage</b>: information about the app, SIMPLER and how to request data.",
+          "<b>Explore Variable</b>: browse the variables of each dataset, select the ones you need, see the estimated cost and download the list.",
+          "<b>Table</b>: descriptive tables showing how many participants have each variable, optionally stratified by another variable.",
+          "<b>Combination Plot</b>: see how many participants have combinations of several variables.",
+          "<b>Tutorial</b>: this page.",
+          "<b>Search FAQ</b>: search the frequently asked questions about SIMPLER and this app.",
+          "<b>How to apply for data</b>: instructions on the SIMPLER website.",
+          "<b>Apply</b>: the iLab system, where data applications are submitted.")
+      ),
+
+      tutorial_section(
+        "2. Search FAQ", "02_search_faq.png",
+        "Search the frequently asked questions about SIMPLER and this app. The search is keyword-based (no AI is involved).",
+        c("<b>Search FAQ</b>: opens the search panel. It is available from every tab.",
+          "Type your question.",
+          "<b>Send</b> (or press Enter).",
+          "Your question.",
+          "The best matching answer. If nothing matches, contact simpler@surgsci.uu.se.")
+      ),
+
+      tutorial_section(
+        "3. Explore Variable: choose the datasets", "03_explore_datasets.png",
+        "Start by choosing the datasets you are interested in. You can choose several datasets at the same time.",
+        c("<b>Datasets</b>: opens the list of datasets.",
+          "<b>Search</b>: type part of a name to find a dataset.",
+          "<b>Select All / Deselect All</b>: selects or clears all the datasets.",
+          "<b>Group name</b>: click it to select all the datasets of the group.",
+          "<b>Selected dataset</b> (tick). Click again to deselect it.")
+      ),
+
+      tutorial_section(
+        "4. Explore Variable: select the variables to request", "04_explore_variable.png",
+        "After choosing the datasets, click Explore variable to build the list of variables you want to request.",
+        c("<b>Tutorial for this tab</b>: opens this guide at the explanation of the tab. It is available at the top of the side panel of every tab.",
+          "<b>Datasets</b>: the datasets you have chosen.",
+          "<b>Explore variable</b>: shows the variables of the chosen datasets.",
+          "<b>One tab per dataset</b> (for example Proteomics, Questionnaires, Disease registry), plus a Cost tab.",
+          "Click a <b>variable button</b> to select it: grey = not selected, blue = selected.",
+          "The <b>row checkbox</b> selects all the variables of that row.",
+          "<b>Select column</b>: selects (or deselects) all the variables of a column.",
+          "<b>Select / Deselect all</b>: selects (or deselects) all the variables of the dataset.",
+          "<b>Show entries</b>: number of rows shown per page. Use the search box and the filters above each column to find variables.",
+          "<b>Selected variables</b>: the variables you have selected (with points 5 to 8), grouped in one basket per dataset.",
+          "<b>Reset</b>: clears the selection of that dataset.",
+          "<b>Download variable information</b>: Excel file with one sheet per dataset (selected variables only) and a Cost sheet, ready to upload to iLab.")
+      ),
+
+      tutorial_section(
+        "5. Explore Variable: questionnaires and follow-up", "05_explore_questionnaires.png",
+        "In the <b>Questionnaires</b> tab, each column is a questionnaire: from a follow-up of the main cohorts (SMC or COSM) or from a clinical visit of the subcohorts. A button in a column means that the variable was collected in that questionnaire, so you can see which variables were followed up over time. Only variables collected in at least one of the selected questionnaires are listed; variables that appear only in non-selected questionnaires are not shown.",
+        c("<b>Questionnaires</b> tab.",
+          "<b>Selected variable</b> in the chosen questionnaire (blue).",
+          "The <b>same variable in other questionnaires</b> (grey): it was also collected in follow-up or clinical visits. Click them to add them to your selection.",
+          "<b>Select column</b>: selects all the variables of one questionnaire.")
+      ),
+
+      tutorial_section(
+        "6. Explore Variable: disease registry", "06_explore_registry.png",
+        "The Disease registry tab works like the others, but also shows the ICD codes that define each selected disease.",
+        c("<b>Disease registry</b> tab.",
+          "Click a <b>disease</b> to select it.",
+          "<b>ICD codes</b> used to define the selected diseases.")
+      ),
+
+      tutorial_section(
+        "7. Explore Variable: estimated cost", "07_explore_cost.png",
+        "The <b>Cost</b> tab estimates the cost of your request for researchers in academia, based on the datasets of the selected variables. For projects in the business sector, full coverage applies.",
+        c("<b>Cost</b> tab, next to the dataset tabs.",
+          "<b>Cost per dataset</b>: costs are charged per dataset, not per variable, so adding more variables from the same dataset does not increase the cost.",
+          "<b>Estimated total cost</b>: The application fee is deducted once the project is approved.")
+      ),
+
+      tutorial_section(
+        "8. Table: how many participants have each variable", "08_table.png",
+        "Descriptive table for the whole cohort, optionally stratified into groups.",
+        c("<b>Stratify by</b> (optional): splits the table into groups (for example, women and men).",
+          "<b>Variables</b> (required): the variables to describe. The list works like the Datasets list (see section 3): search box, Select All and group names.",
+          "<b>Run table</b>: creates the table.",
+          "<b>Note</b>: number of participants removed to protect confidentiality. The numbers are approximate.",
+          "<b>Header</b>: the groups and the number of participants in each group (N).",
+          "Each row: number of participants with that variable (YES) and percentage of the group.",
+          "<b>Removed*</b>: participants of that variable removed by the anonymisation (whole cohort).",
+          "<b>Footnote</b>: explanation of the Removed* column.",
+          "<b>Download table</b>: Word file with the table.")
+      ),
+
+      tutorial_section(
+        "9. Combination Plot: combinations of variables", "09_combination_plot.png",
+        "UpSet plot showing how many participants share each combination of variables.",
+        c("<b>Variables</b>: choose 2 to 10 variables to combine. The list works like the Datasets list (see section 3).",
+          "<b>Row</b> (optional): colours the horizontal bars by this variable (for example, sex). It is not counted as a combined variable.",
+          "<b>Column</b> (optional): colours the vertical bars by this variable. It is not counted as a combined variable.",
+          "<b>Minimum intersection size</b>: combinations with fewer participants than this number are not shown.",
+          "<b>Minimum sets combined</b>: combinations with fewer variables than this number are not shown.",
+          "<b>Run combination plot</b>: creates the plot.",
+          "<b>Vertical bars</b>: number of participants with exactly that combination of variables.",
+          "<b>Dots and lines</b>: each column is one combination. The filled dots (joined by a line) show which variables are in that combination, and the bar above shows how many participants have it.",
+          "<b>Horizontal bars</b>: total number of participants with each variable, in any combination.",
+          "<b>Removed*</b>: participants of each selected variable removed by the anonymisation.",
+          "<b>Download combination plot</b>: PDF file with the plot.")
+      )
+    )
+  )
+}
+
 # ============================================================
 # UI
 # ============================================================
@@ -822,6 +998,7 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                  
                  # ---------------- TABLE CONTROLS ----------------
                  conditionalPanel("input.tabs=='Table'",
+                                  tutorial_help_link(8),
                                   pickerInput("main_var_tab","Stratify by (optional):",
                                               choices=c("No stratification" = "",var_choices_grouped)),
                                   pickerInput("var_tab","Variables (required):",
@@ -859,11 +1036,13 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                                   )
                  ),
                  conditionalPanel("input.tabs=='Explore Variable'",
+                                  tutorial_help_link(3,7),
                                   explore_variable_sidebar_ui(dataset_choices)
                  ),
                  
                  # ---------------- PLOT 2 CONTROLS ----------------
                  conditionalPanel("input.tabs=='Combination Plot'",
+                                  tutorial_help_link(9),
                                   pickerInput("over_var","Variables (2 to 10):",
                                               choices=var_choices_grouped,
                                               multiple=TRUE,
@@ -940,6 +1119,13 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                              "This app allows users to explore the SIMPLER dataset, estimate the number of participants eligible for a potential research project, and select the variables to be requested. ",
                              "Users can review variable frequencies and assess participant availability based on the selected variables."
                       ),
+                      tags$p(style="font-size:14pt;",
+                             tags$a(id = "go_how_to_use_icon", href = "#", class = "action-button",
+                                    title = "Tutorial", style = "text-decoration:none;",
+                                    tags$i(class = "fa-regular fa-circle-play", style = "color:#3c8dbc;")),
+                             " New to the app? See ",
+                             actionLink("go_how_to_use", "Tutorial"),
+                             " for a step-by-step guide with pictures."),
                       
                       tags$hr(),
                       
@@ -958,10 +1144,11 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                                   href     = "whitepaper/SIMPLER_European_Journal_of_Epidemiology.pdf",
                                   download = "SIMPLER_European_Journal_of_Epidemiology.pdf",   # click downloads the manuscript
                                   target   = "_blank",
-                                  "The Swedish infrastructure for medical population-based life-course and environmental research"
+                                  "The Swedish infrastructure for medical population-based life-course and environmental research",
+                                  .noWS    = "after"
                                 ),
                                 ". Warensjö Lemming E, et al. ",
-                                tags$i("Eur J Epidemiol"),
+                                tags$i("Eur J Epidemiol", .noWS = "after"),
                                 ". 2026 Oct 12. doi: ",
                                 tags$a(
                                   href   = "https://link.springer.com/article/10.1007/s10654-026-01455-6",
@@ -1012,10 +1199,15 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                               tags$li("Use the ", tags$b("Explore Variable"), " tab to view variables within each dataset and the estimated cost of a data request."),
                               tags$li("Use the ", tags$b("Table"), " tab for descriptive summaries at dataset level, not at variable level."),
                               tags$li("Use the ", tags$b("Combination Plot"), " tab for overlap analysis at dataset level, not at variable level."),
+                              tags$li("For a step-by-step guide with pictures of every button, see ",
+                                      tags$a(id = "go_how_to_use_2", href = "#", class = "action-button",
+                                             tags$b("Tutorial"), .noWS = c("inside","after")),
+                                      "."),
                               tags$li("Download results using the available buttons."),
                               tags$li("Click the search FAQ icon in the top-right corner to open a ",
                                       tags$b("non-AI assistant"),
                                       " that answers common questions based on a predefined list of FAQs (frequently asked questions).")
+
                       ),
                       
                       tags$hr(),
@@ -1215,7 +1407,8 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                 ),
                 # Table tab: disclaimer, table (HTML) and dataset info banner, all rendered by the server
                 tabPanel("Table", br(), uiOutput("table_placeholder"), uiOutput("table_disclaimer"), uiOutput("restab"), uiOutput("table_info_banner")),
-                tabPanel("Combination Plot", br(), uiOutput("plot2_placeholder"), uiOutput("plot2_disclaimer"), uiOutput("plot2_error_msg"), plotOutput("plot2", height="600px"), uiOutput("plot2_info_banner"))
+                tabPanel("Combination Plot", br(), uiOutput("plot2_placeholder"), uiOutput("plot2_disclaimer"), uiOutput("plot2_error_msg"), plotOutput("plot2", height="600px"), uiOutput("plot2_info_banner")),
+                how_to_use_tab()
               )
     )
     
@@ -1440,21 +1633,6 @@ server <- function(input, output, session){
   
   # Delete old log files (at most once per day, see purge_old_logs)
   purge_old_logs()
-  
-  
-  # Public resource paths. NOTE: these folders are served WITHOUT login, even when shinymanager is active,
-  # so only public files should live there (assets = logos, manifests = manifest files,
-  # whitepaper = white paper PDF).
-  addResourcePath(
-    "assets",
-    "www"
-  )
-  
-  addResourcePath(
-    "manifests",
-    "manifests"
-  ) 
-  addResourcePath("whitepaper", "SIMPLER_white_paper")
   
   
   # Visitor id + country, computed once per session and reused by every log_event() call
@@ -1758,7 +1936,47 @@ server <- function(input, output, session){
     log_event("chat_query", session, info = session_info())
   })
   
-  
+  # Link on the Homepage: opens the "Tutorial" tab
+  observeEvent(list(input$go_how_to_use, input$go_how_to_use_2, input$go_how_to_use_icon), {
+    updateTabsetPanel(session, "tabs", selected = "Tutorial")
+  }, ignoreInit = TRUE)
+
+# Section of "Tutorial" requested by a help link in the sidebar (NULL = none)
+  tutorial_target <- reactiveVal(NULL)
+
+  # Help links in the sidebar: remember the section and open the "Tutorial" tab
+  observeEvent(input$go_tutorial_section, {
+    tutorial_target(input$go_tutorial_section)
+    updateTabsetPanel(session, "tabs", selected = "Tutorial")
+  })
+
+  # Every time the "Tutorial" tab is shown:
+  # - from a sidebar help link: open that section and scroll to it
+  # - otherwise (Homepage links, or clicking the tab): go to the top and open section 1
+  observeEvent(input$tabs, {
+    if (identical(input$tabs, "Tutorial")) {
+      n <- tutorial_target()
+      tutorial_target(NULL)
+       if (is.null(n)) {
+        # Homepage links or the tab itself: top of the page, only section 1 open
+        runjs("setTimeout(function() {
+                 var all = $('.tutorial-section');
+                 all.removeAttr('open');
+                 all.first().attr('open', true);
+                 window.scrollTo(0, 0);
+               }, 100);")
+      } else {
+        # Help link of a tab: only sections from..to open, scrolled to the first one
+        runjs(sprintf("setTimeout(function() {
+                         var all = $('.tutorial-section');
+                         all.removeAttr('open');
+                         all.slice(%d, %d).attr('open', true);
+                         var s = all.eq(%d);
+                         if (s.length) s[0].scrollIntoView({block: 'start'});
+                       }, 100);", n[1] - 1, n[length(n)], n[1] - 1))
+      }
+    }
+  })
   
   # ============================================================
   # COMBINATION PLOT (UpSet)

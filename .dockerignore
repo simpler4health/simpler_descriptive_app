@@ -19,3 +19,5 @@ renv/
 .Rprofile
 .Rproj.user/
 *.Rproj
+tools/
+.renvignore

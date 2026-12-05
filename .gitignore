@@ -42,3 +42,6 @@ rsconnect/
 Thumbs.db
 *.swp
 *~
+
+# Log of the screenshot script
+screenshots_log.txt

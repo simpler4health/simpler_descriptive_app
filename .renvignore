@@ -1,0 +1,3 @@
+# Development tools that are not part of the app (e.g. tutorial screenshots with shinytest2).
+# renv::snapshot() ignores them, so their packages are not added to renv.lock / the Docker image.
+tools/

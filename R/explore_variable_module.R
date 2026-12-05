@@ -210,7 +210,7 @@ ev_dataset_config <- list(
 # ============================================================
 # Short text shown in the blue box at the top of each dataset tab (keyed by `label`).
 ev_dataset_descriptions <- list(
-  "Questionnaires"    = "Variables available in questionnaires across different collection waves (FFQ and HQ). Only rows with at least one non-missing value in the selected questionnaires are shown.",
+  "Questionnaires"    = "Variables available in questionnaires across different collection follow-up or clinical visits (FFQ and HQ). Only rows with at least one non-missing value in the selected questionnaires are shown.",
   "Basic demographic" = "Basic demographic variables available for all participants.",
   "GWAS"              = "Genotyping arrays available in SIMPLER. Click on Array to select. Click the Manifest link to download the corresponding manifest ZIP file.",
   "Clinical chemistry"= "Clinical chemistry measurements available across collection cycles.",
@@ -376,7 +376,8 @@ explore_variable_sidebar_ui <- function(dataset_choices) {
         info_button("exp_variable","Displays variables in selected datasets. Click cells, use row checkboxes, or column/dataset buttons.","Explore variable")),
     br(),br(),
     div(style="display:flex;align-items:center;gap:6px;",
-        downloadButton("ev_download_excel","Download variable information"),
+        downloadButton("ev_download_excel","Download variable information",
+                       style="white-space:normal;max-width:100%;text-align:left;"),
         info_button("ev_download_excel","Download selected variables as Excel with one sheet per dataset plus a Cost sheet. Only datasets with selected variables are included.","Download")),
     br(),br(),
     tags$hr(style="margin:8px 0;"),
