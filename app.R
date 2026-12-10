@@ -1,5 +1,5 @@
 # ==============================================================================
-# SIMPLER Descriptive App  (R Shiny)
+# SIMPLER Frequency Calculator  (R Shiny)
 # ==============================================================================
 # Lets researchers explore the SIMPLER variables, estimate how many participants
 # match a combination of variables, and select what to request in a data application.
@@ -1113,7 +1113,7 @@ Shiny.addCustomMessageHandler("ev_trigger_gwas_dl", function(msg) {
                   "Homepage",
                   div(style="max-width:900px; margin:auto;",
                       
-                      tags$h2("SIMPLER Descriptive App", style="margin-bottom:20px;"),
+                      tags$h2("SIMPLER Frequency Calculator", style="margin-bottom:20px;"),
                       
                       tags$p(style="font-size:14pt;",
                              "This app allows users to explore the SIMPLER dataset, estimate the number of participants eligible for a potential research project, and select the variables to be requested. ",
